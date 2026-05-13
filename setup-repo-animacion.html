@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Repo — Corto de Animación</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e28;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #7c6df5;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --blue: #60a5fa;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .glow {
+    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(124,109,245,0.15) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { text-align: center; margin-bottom: 48px; }
+  .tag {
+    display: inline-block; font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--accent2);
+    border: 1px solid rgba(124,109,245,0.3); padding: 4px 12px; border-radius: 99px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 800; line-height: 1.1; margin-bottom: 12px; }
+  h1 span { color: var(--accent2); }
+  .subtitle { color: var(--muted); font-size: 15px; font-weight: 400; }
+
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before { content: ''; display: block; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; }
+
+  .field { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+  input[type="text"], input[type="password"] {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 12px 14px; color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    outline: none; transition: border-color .2s;
+  }
+  input:focus { border-color: var(--accent); }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 5px; font-family: 'DM Mono', monospace; }
+  .hint a { color: var(--accent2); text-decoration: none; }
+  .hint a:hover { text-decoration: underline; }
+
+  .preview-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px;
+  }
+
+  .preview-section { margin-bottom: 16px; }
+  .preview-section h4 { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 11px; font-family: 'DM Mono', monospace; padding: 3px 10px;
+    border-radius: 99px; font-weight: 500; white-space: nowrap;
+  }
+
+  .milestone-list { display: flex; flex-direction: column; gap: 6px; }
+  .milestone {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-family: 'DM Mono', monospace; color: var(--muted);
+  }
+  .milestone::before { content: '◆'; color: var(--accent); font-size: 8px; }
+
+  .btn {
+    width: 100%; padding: 16px; border-radius: 12px; border: none; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    background: var(--accent); color: #fff; transition: all .2s;
+    letter-spacing: .02em;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent2); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .log-container {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-top: 20px;
+    font-family: 'DM Mono', monospace; font-size: 12px; line-height: 1.8;
+    max-height: 360px; overflow-y: auto; display: none;
+  }
+  .log-line { display: flex; gap: 10px; align-items: flex-start; }
+  .log-line .ts { color: var(--muted); flex-shrink: 0; }
+  .log-ok { color: var(--green); }
+  .log-err { color: var(--red); }
+  .log-info { color: var(--blue); }
+  .log-warn { color: var(--amber); }
+
+  .done-card {
+    background: linear-gradient(135deg, rgba(52,211,153,0.08), rgba(124,109,245,0.08));
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 16px; padding: 28px; text-align: center; display: none;
+  }
+  .done-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .done-card p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .done-link {
+    display: inline-block; background: var(--green); color: #0d0f14;
+    padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none;
+    font-size: 14px; transition: opacity .2s;
+  }
+  .done-link:hover { opacity: 0.85; }
+
+  .stats { display: flex; gap: 16px; justify-content: center; margin-top: 16px; }
+  .stat { text-align: center; }
+  .stat-n { font-size: 28px; font-weight: 800; color: var(--accent2); }
+  .stat-l { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .progress-bar {
+    height: 3px; background: var(--border); border-radius: 99px;
+    margin: 12px 0 0; overflow: hidden; display: none;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent); border-radius: 99px;
+    width: 0%; transition: width .3s ease;
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="glow"></div>
+
+<div class="container">
+  <header>
+    <div class="tag">🎬 Production Setup</div>
+    <h1>Repo para tu<br><span>corto de animación</span></h1>
+    <p class="subtitle">Configura GitHub como tracker de producción en un clic</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Configuración</div>
+    <div class="field">
+      <label>github token (personal access token)</label>
+      <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+      <div class="hint">
+        Necesitas un token con permiso <code>repo</code>. 
+        <a href="https://github.com/settings/tokens/new?scopes=repo&description=AnimCortoSetup" target="_blank">Crear token aquí →</a>
+      </div>
+    </div>
+    <div class="field">
+      <label>nombre del repositorio</label>
+      <input type="text" id="repo-name" placeholder="mi-corto-animacion" value="corto-animacion">
+    </div>
+    <div class="field">
+      <label>nombre del corto (opcional)</label>
+      <input type="text" id="short-name" placeholder="p.ej. Luz de Agosto">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Lo que se va a crear</div>
+    <div class="preview-grid">
+      <div class="preview-section">
+        <h4>labels por departamento</h4>
+        <div class="pill-list" id="prev-dept"></div>
+      </div>
+      <div class="preview-section">
+        <h4>labels de estado</h4>
+        <div class="pill-list" id="prev-status"></div>
+      </div>
+    </div>
+    <div class="preview-section" style="margin-top:12px">
+      <h4>milestones de producción</h4>
+      <div class="milestone-list" id="prev-milestones"></div>
+    </div>
+    <div class="preview-section" style="margin-top:12px">
+      <h4>issues de ejemplo (tareas reales)</h4>
+      <div class="pill-list" id="prev-issues"></div>
+    </div>
+  </div>
+
+  <button class="btn" id="go-btn" onclick="run()">🚀 Crear repositorio y configurarlo todo</button>
+  <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <div class="log-container" id="log"></div>
+  <div class="done-card" id="done-card">
+    <h3>✅ ¡Repo listo!</h3>
+    <p id="done-text">Tu repositorio de producción está configurado.</p>
+    <a id="done-link" href="#" target="_blank" class="done-link">Abrir en GitHub →</a>
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="s-labels">0</div><div class="stat-l">labels</div></div>
+      <div class="stat"><div class="stat-n" id="s-milestones">0</div><div class="stat-l">milestones</div></div>
+      <div class="stat"><div class="stat-n" id="s-issues">0</div><div class="stat-l">issues</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LABELS = [
+  // Departamentos
+  { name: "dept: layout",       color: "0ea5e9", desc: "Planificación de cámara y composición de shots" },
+  { name: "dept: animation",    color: "8b5cf6", desc: "Animación de personajes y objetos" },
+  { name: "dept: rigging",      color: "6366f1", desc: "Rigging y skinning de personajes" },
+  { name: "dept: modeling",     color: "a78bfa", desc: "Modelado 3D de personajes, props y entornos" },
+  { name: "dept: shading",      color: "f59e0b", desc: "Materiales, texturas y look development" },
+  { name: "dept: lighting",     color: "fbbf24", desc: "Iluminación y render de shots" },
+  { name: "dept: vfx",          color: "f97316", desc: "Efectos visuales, simulaciones, partículas" },
+  { name: "dept: compositing",  color: "10b981", desc: "Composición final y color grading" },
+  { name: "dept: audio",        color: "34d399", desc: "Efectos de sonido, música y mezcla" },
+  { name: "dept: direction",    color: "e11d48", desc: "Decisiones de dirección y aprobaciones" },
+  { name: "dept: production",   color: "6b7280", desc: "Coordinación general y pipeline" },
+  // Estados
+  { name: "status: todo",       color: "334155", desc: "Sin empezar" },
+  { name: "status: wip",        color: "2563eb", desc: "En progreso" },
+  { name: "status: review",     color: "d97706", desc: "Esperando revisión o aprobación" },
+  { name: "status: retake",     color: "dc2626", desc: "Necesita correcciones" },
+  { name: "status: approved",   color: "16a34a", desc: "Aprobado por dirección" },
+  { name: "status: final",      color: "059669", desc: "Entregado y cerrado" },
+  // Prioridad
+  { name: "priority: high",     color: "ef4444", desc: "Bloquea a otros departamentos" },
+  { name: "priority: medium",   color: "f59e0b", desc: "Prioridad normal" },
+  { name: "priority: low",      color: "64748b", desc: "Cuando haya tiempo" },
+  // Tipo
+  { name: "type: shot",         color: "7c3aed", desc: "Tarea relacionada con un shot concreto" },
+  { name: "type: asset",        color: "0891b2", desc: "Personaje, prop o entorno" },
+  { name: "type: pipeline",     color: "475569", desc: "Herramientas, scripts o workflow" },
+  { name: "type: bug",          color: "b91c1c", desc: "Algo que no funciona como debería" },
+];
+
+const MILESTONES = [
+  { title: "0. Preproducción",     desc: "Story, storyboard, animatic, diseño de personajes y entornos. Aprobación de look." },
+  { title: "1. Animatic aprobado", desc: "Animatic final con timing definitivo. Punto de no retorno en la edición." },
+  { title: "2. Layout completo",   desc: "Todos los shots con layout aprobado: cámaras, staging y timing de acción." },
+  { title: "3. Blocking pass",     desc: "Primera pasada de animación en blocking. Lectura de actuación aprobada." },
+  { title: "4. Animación final",   desc: "Todos los shots con animación aprobada (spline, cleanup)." },
+  { title: "5. Lighting & VFX",    desc: "Shots iluminados, VFX integrados, renders de alta calidad listos." },
+  { title: "6. Compositing",       desc: "Composición final de todos los shots. Color grading cerrado." },
+  { title: "7. Audio & Mix",       desc: "Música, efectos de sonido y mezcla de audio finales." },
+  { title: "8. Entrega final",     desc: "Máster entregado. DCP / web export / festivales." },
+];
+
+const ISSUES = [
+  { title: "Modelado: Personaje principal", labels: ["dept: modeling", "type: asset", "status: todo", "priority: high"], milestone: "0. Preproducción", body: "Modelado completo del personaje principal según concept art aprobado.\n\n**Checklist:**\n- [ ] Low poly base mesh\n- [ ] High poly sculpt\n- [ ] Retopología\n- [ ] UVs\n- [ ] Export a rigging" },
+  { title: "Rigging: Personaje principal", labels: ["dept: rigging", "type: asset", "status: todo", "priority: high"], milestone: "0. Preproducción", body: "Rig completo del personaje principal.\n\n**Checklist:**\n- [ ] Esqueleto\n- [ ] Skinning\n- [ ] Controles FK/IK\n- [ ] Expresiones faciales\n- [ ] Test de rango de movimiento" },
+  { title: "Look dev: Personaje principal", labels: ["dept: shading", "type: asset", "status: todo", "priority: medium"], milestone: "0. Preproducción", body: "Materiales y texturas del personaje principal.\n\n**Checklist:**\n- [ ] Mapa de color base\n- [ ] Roughness / metallic\n- [ ] Normal map\n- [ ] Aprobación de look en render de referencia" },
+  { title: "Shot 010 — Layout", labels: ["dept: layout", "type: shot", "status: todo", "priority: medium"], milestone: "2. Layout completo", body: "Layout del shot 010.\n\n**Shot:** 010\n**Descripción:** Apertura. Personaje entra en cuadro desde izquierda.\n**Duración estimada:** 3s\n\n**Checklist:**\n- [ ] Cámara colocada\n- [ ] Personaje en posición de entrada\n- [ ] Timing de acción marcado\n- [ ] Aprobado por dirección" },
+  { title: "Shot 010 — Animación", labels: ["dept: animation", "type: shot", "status: todo", "priority: medium"], milestone: "3. Blocking pass", body: "Animación del shot 010.\n\n**Referencia:** [enlazar vídeo de referencia]\n\n**Checklist:**\n- [ ] Blocking aprobado\n- [ ] Spline pass\n- [ ] Cleanup final\n- [ ] Aprobado por dirección" },
+  { title: "Shot 010 — Lighting & Render", labels: ["dept: lighting", "type: shot", "status: todo", "priority: medium"], milestone: "5. Lighting & VFX", body: "Iluminación y render del shot 010.\n\n**Checklist:**\n- [ ] Luces de ambiente\n- [ ] Luces de personaje\n- [ ] AOVs configurados\n- [ ] Render beauty + passes\n- [ ] Aprobado" },
+  { title: "Configurar pipeline de render", labels: ["dept: production", "type: pipeline", "status: todo", "priority: high"], milestone: "0. Preproducción", body: "Definir y documentar el pipeline completo.\n\n**Checklist:**\n- [ ] Estructura de carpetas acordada\n- [ ] Convención de nombres de archivos\n- [ ] Software y versiones fijadas\n- [ ] Sistema de backup\n- [ ] Render farm / local setup" },
+  { title: "Animatic final", labels: ["dept: direction", "type: shot", "status: todo", "priority: high"], milestone: "1. Animatic aprobado", body: "Animatic definitivo con timing y edición cerrados.\n\n**Checklist:**\n- [ ] Todos los shots presentes\n- [ ] Timing de música marcado\n- [ ] Aprobado por todo el equipo\n- [ ] Exportado en alta resolución" },
+];
+
+function renderPreview() {
+  const dept = LABELS.filter(l => l.name.startsWith('dept:'));
+  const status = LABELS.filter(l => l.name.startsWith('status:'));
+  document.getElementById('prev-dept').innerHTML = dept.map(l =>
+    `<span class="pill" style="background:#${l.color}22;color:#${l.color};border:1px solid #${l.color}44">${l.name.replace('dept: ','')}</span>`
+  ).join('');
+  document.getElementById('prev-status').innerHTML = status.map(l =>
+    `<span class="pill" style="background:#${l.color}22;color:#${l.color};border:1px solid #${l.color}44">${l.name.replace('status: ','')}</span>`
+  ).join('');
+  document.getElementById('prev-milestones').innerHTML = MILESTONES.map(m =>
+    `<div class="milestone">${m.title}</div>`
+  ).join('');
+  document.getElementById('prev-issues').innerHTML = ISSUES.map(i =>
+    `<span class="pill" style="background:#7c6df522;color:#a78bfa;border:1px solid #7c6df544;font-size:10px">${i.title}</span>`
+  ).join('');
+}
+
+let logEl, logCount = 0;
+function log(msg, type = 'info') {
+  logCount++;
+  const ts = new Date().toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const icons = { ok: '✓', err: '✗', info: '→', warn: '!' };
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="ts">${ts}</span><span class="log-${type}">${icons[type]} ${msg}</span>`;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function setProgress(pct) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+async function apiCall(token, method, path, body) {
+  const r = await fetch(`https://api.github.com${path}`, {
+    method,
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.message || `HTTP ${r.status}`);
+  return data;
+}
+
+async function run() {
+  const token = document.getElementById('token').value.trim();
+  const repoName = document.getElementById('repo-name').value.trim().replace(/\s+/g,'-').toLowerCase();
+  const shortName = document.getElementById('short-name').value.trim() || repoName;
+
+  if (!token || !repoName) { alert('Necesitas el token y el nombre del repo.'); return; }
+
+  const btn = document.getElementById('go-btn');
+  btn.disabled = true;
+  btn.textContent = 'Configurando...';
+
+  logEl = document.getElementById('log');
+  logEl.style.display = 'block';
+  logEl.innerHTML = '';
+  document.getElementById('progress-bar').style.display = 'block';
+
+  let labelCount = 0, milestoneCount = 0, issueCount = 0;
+  let user, fullName;
+
+  try {
+    // 1. Verificar token
+    log('Verificando token de GitHub…');
+    const me = await apiCall(token, 'GET', '/user');
+    user = me.login;
+    log(`Conectado como @${user}`, 'ok');
+    setProgress(5);
+
+    // 2. Crear repo
+    log(`Creando repositorio "${repoName}"…`);
+    const repo = await apiCall(token, 'POST', '/user/repos', {
+      name: repoName,
+      description: `🎬 Producción del corto de animación "${shortName}" — tracker de shots, assets y pipeline`,
+      private: false,
+      has_issues: true,
+      has_wiki: true,
+      has_projects: true,
+      auto_init: true,
+    });
+    fullName = repo.full_name;
+    log(`Repo creado: ${repo.html_url}`, 'ok');
+    setProgress(12);
+
+    // Esperar un poco para que GitHub inicialice el repo
+    await new Promise(r => setTimeout(r, 1500));
+
+    // 3. Borrar labels por defecto
+    log('Limpiando labels por defecto…');
+    try {
+      const defaults = await apiCall(token, 'GET', `/repos/${fullName}/labels?per_page=100`);
+      for (const l of defaults) {
+        await apiCall(token, 'DELETE', `/repos/${fullName}/labels/${encodeURIComponent(l.name)}`);
+      }
+      log(`${defaults.length} labels eliminados`, 'ok');
+    } catch(e) { log('No se pudieron eliminar labels por defecto', 'warn'); }
+    setProgress(20);
+
+    // 4. Crear labels
+    log(`Creando ${LABELS.length} labels…`);
+    for (let i = 0; i < LABELS.length; i++) {
+      const l = LABELS[i];
+      try {
+        await apiCall(token, 'POST', `/repos/${fullName}/labels`, {
+          name: l.name, color: l.color, description: l.desc
+        });
+        labelCount++;
+      } catch(e) { log(`Label "${l.name}": ${e.message}`, 'warn'); }
+      setProgress(20 + Math.round((i+1)/LABELS.length * 25));
+      await new Promise(r => setTimeout(r, 80));
+    }
+    log(`${labelCount} labels creados`, 'ok');
+
+    // 5. Crear milestones
+    log(`Creando ${MILESTONES.length} milestones…`);
+    const msMap = {};
+    for (let i = 0; i < MILESTONES.length; i++) {
+      const m = MILESTONES[i];
+      try {
+        const created = await apiCall(token, 'POST', `/repos/${fullName}/milestones`, {
+          title: m.title, description: m.desc, state: 'open'
+        });
+        msMap[m.title] = created.number;
+        milestoneCount++;
+      } catch(e) { log(`Milestone "${m.title}": ${e.message}`, 'warn'); }
+      setProgress(45 + Math.round((i+1)/MILESTONES.length * 20));
+      await new Promise(r => setTimeout(r, 100));
+    }
+    log(`${milestoneCount} milestones creados`, 'ok');
+
+    // 6. Crear issues de ejemplo
+    log(`Creando ${ISSUES.length} issues de ejemplo…`);
+    for (let i = 0; i < ISSUES.length; i++) {
+      const iss = ISSUES[i];
+      try {
+        const msNum = msMap[iss.milestone];
+        await apiCall(token, 'POST', `/repos/${fullName}/issues`, {
+          title: iss.title,
+          body: iss.body,
+          labels: iss.labels,
+          milestone: msNum || undefined,
+        });
+        issueCount++;
+        log(`Issue: ${iss.title}`, 'ok');
+      } catch(e) { log(`Issue "${iss.title}": ${e.message}`, 'err'); }
+      setProgress(65 + Math.round((i+1)/ISSUES.length * 25));
+      await new Promise(r => setTimeout(r, 200));
+    }
+
+    // 7. Crear wiki principal (README detallado)
+    log('Actualizando README con guía de producción…');
+    try {
+      const readmeRes = await apiCall(token, 'GET', `/repos/${fullName}/contents/README.md`);
+      const content = btoa(unescape(encodeURIComponent(`# 🎬 ${shortName}
+
+Repositorio de producción para el corto de animación **${shortName}**.
+
+## Cómo usamos GitHub como tracker
+
+### Issues = tareas
+Cada shot, asset o tarea del pipeline es un Issue. Los Issues tienen:
+- **Labels de departamento** (dept: animation, dept: lighting…)
+- **Labels de estado** (status: wip, status: review, status: approved…)
+- **Milestone** = fase de producción en la que vive esa tarea
+
+### Flujo de trabajo por shot
+
+\`\`\`
+todo → wip → review → [retake → wip] → approved → final
+\`\`\`
+
+1. Asigna el issue al responsable y ponlo en **status: wip**
+2. Cuando termines, sube un render/preview como comentario y cambia a **status: review**
+3. Dirección revisa: **approved** o **retake** con notas
+4. Al entregar la versión final, cierra el issue
+
+### Milestones = fases del proyecto
+
+| Milestone | Qué marca |
+|-----------|-----------|
+| 0. Preproducción | Assets base, look dev, pipeline |
+| 1. Animatic aprobado | Edición y timing cerrados |
+| 2. Layout completo | Cámaras y staging de todos los shots |
+| 3. Blocking pass | Primera pasada de animación aprobada |
+| 4. Animación final | Todos los shots en spline y cleanup |
+| 5. Lighting & VFX | Renders de alta calidad listos |
+| 6. Compositing | Composición y color grading finales |
+| 7. Audio & Mix | Sonido cerrado |
+| 8. Entrega final | Máster entregado |
+
+### Convención de nombres de shots
+
+\`Shot_[SECUENCIA][NUMERO]_[DEPARTAMENTO]\`  
+Ejemplo: \`Shot_010_anim\`, \`Shot_010_lighting\`
+
+### Equipo
+
+| Nombre | Departamento | GitHub |
+|--------|-------------|--------|
+| — | Dirección | @${user} |
+| — | Animación | — |
+| — | Iluminación | — |
+| — | Compositing | — |
+| — | Modelado/Rigging | — |
+| — | VFX | — |
+| — | Audio | — |
+
+---
+*Repositorio configurado automáticamente con el setup de producción para 7 personas.*
+`)));
+      await apiCall(token, 'PUT', `/repos/${fullName}/contents/README.md`, {
+        message: 'docs: README de producción con guía de workflow',
+        content,
+        sha: readmeRes.sha,
+      });
+      log('README actualizado con guía completa', 'ok');
+    } catch(e) { log(`README: ${e.message}`, 'warn'); }
+
+    setProgress(100);
+    log(`¡Todo listo! Repo: https://github.com/${fullName}`, 'ok');
+
+    // Mostrar done card
+    document.getElementById('done-text').textContent = `Repositorio "${fullName}" configurado para producción de 7 personas.`;
+    document.getElementById('done-link').href = `https://github.com/${fullName}`;
+    document.getElementById('s-labels').textContent = labelCount;
+    document.getElementById('s-milestones').textContent = milestoneCount;
+    document.getElementById('s-issues').textContent = issueCount;
+    document.getElementById('done-card').style.display = 'block';
+
+  } catch(e) {
+    log(`Error: ${e.message}`, 'err');
+    btn.disabled = false;
+    btn.textContent = '🚀 Reintentar';
+  }
+}
+
+renderPreview();
+</script>
+</body>
+</html>
